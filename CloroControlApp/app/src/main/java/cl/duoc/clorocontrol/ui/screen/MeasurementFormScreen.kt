@@ -1,5 +1,10 @@
 package cl.duoc.clorocontrol.ui.screen
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.clorocontrol.CloroControlApplication
+import cl.duoc.clorocontrol.data.location.DeviceLocationProvider
+import cl.duoc.clorocontrol.data.notifications.AlertNotificationManager
 import cl.duoc.clorocontrol.model.UserSession
 import cl.duoc.clorocontrol.ui.viewmodel.MeasurementFormViewModel
 import cl.duoc.clorocontrol.ui.viewmodel.pointsForFarm
@@ -37,7 +46,6 @@ import cl.duoc.clorocontrol.ui.viewmodel.viewModelFactory
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 
 
@@ -52,7 +60,63 @@ fun MeasurementFormScreen(
         factory = viewModelFactory { MeasurementFormViewModel(app.repository, session) }
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(state.saved) { if (state.saved) onSaved() }
+    val context = LocalContext.current
+    var isGettingLocation by remember { mutableStateOf(false) }
+
+    fun fetchDeviceLocation() {
+        isGettingLocation = true
+        DeviceLocationProvider.requestCurrentLocation(context) { result ->
+            isGettingLocation = false
+            result.onSuccess { location ->
+                vm.onDeviceLocationReceived(location.latitude, location.longitude, location.provider)
+            }.onFailure { error ->
+                vm.onLocationError(error.message ?: "No se pudo obtener la ubicación del dispositivo.")
+            }
+        }
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) fetchDeviceLocation()
+        else vm.onLocationError("Permite el acceso a la ubicación para usar las coordenadas del dispositivo.")
+    }
+
+    val requestDeviceLocation = {
+        val fineGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarseGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (fineGranted || coarseGranted) fetchDeviceLocation()
+        else locationPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
+
+    LaunchedEffect(state.saved, state.alertNotificationEventId) {
+        if (state.saved) {
+            val notificationTitle = state.alertNotificationTitle
+            if (notificationTitle != null) {
+                AlertNotificationManager.showAlert(
+                    context = context,
+                    title = notificationTitle,
+                    message = state.alertNotificationMessage.orEmpty(),
+                    notificationId = state.alertNotificationEventId.toInt()
+                )
+            }
+            onSaved()
+        }
+    }
     val points = pointsForFarm(state.farm)
 
     Column(
@@ -89,9 +153,24 @@ fun MeasurementFormScreen(
             placeholder = { Text("Ej. Extremo de línea") },
             singleLine = true,
             isError = state.locationError != null,
-            supportingText = { Text(state.locationError ?: "Describe el lugar exacto donde se tomó la muestra.") },
+            supportingText = { Text(state.locationError ?: "Puedes escribir el sector o completar este campo con las coordenadas del teléfono.") },
             trailingIcon = { if (state.locationError != null) androidx.compose.material3.Icon(Icons.Default.ErrorOutline, contentDescription = "Error en ubicación") }
         )
+        state.locationMessage?.let { message ->
+            Text(
+                text = message,
+                color = if (state.locationMessageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        OutlinedButton(
+            onClick = requestDeviceLocation,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isGettingLocation
+        ) {
+            if (isGettingLocation) CircularProgressIndicator()
+            else Text("Obtener ubicación del dispositivo")
+        }
         OutlinedTextField(
             value = state.chlorineValue,
             onValueChange = vm::onChlorineChange,

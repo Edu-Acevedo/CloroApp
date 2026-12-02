@@ -82,4 +82,4 @@ La cámara y la galería se invocan mediante contratos de Activity Result. La im
 
 ## Configurar la URL
 
-`app/build.gradle.kts` define `API_BASE_URL`. En emulador se utiliza `http://10.0.2.2:8080/api/`. Para dispositivo físico se debe usar la IP LAN del computador que ejecuta Node.js y ambos deben estar en la misma red. El manifiesto de debug permite HTTP únicamente durante pruebas; para una versión distribuida se debe configurar HTTPS.
+`app/build.gradle.kts` define `API_BASE_URL`. En emulador se utiliza `http://10.0.2.2:6767/api/`. Para dispositivo físico se debe usar la IP LAN del computador que ejecuta Node.js y ambos deben estar en la misma red. El manifiesto de debug permite HTTP únicamente durante pruebas; para una versión distribuida se debe configurar HTTPS.

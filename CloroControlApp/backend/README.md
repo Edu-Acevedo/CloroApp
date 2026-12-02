@@ -8,9 +8,9 @@ API REST para el MVP académico. Requiere Node.js 18+ y no tiene dependencias np
 npm start
 ```
 
-Por defecto escucha en `0.0.0.0:8080`. Comprueba: `http://localhost:8080/api/health`.
+Por defecto escucha en `0.0.0.0:6767`. Comprueba: `http://localhost:6767/api/health`. Puedes cambiar el puerto con `PORT` y el host con `HOST`.
 
-El emulador Android utiliza `http://10.0.2.2:8080/api/`. Para un teléfono físico, configura `API_BASE_URL` en el módulo app con la IP LAN del computador. No publiques este servidor ni uses datos reales: no tiene autenticación ni HTTPS.
+El emulador Android utiliza `http://10.0.2.2:6767/api/`. Para un teléfono físico, configura `API_BASE_URL` en el módulo app con la IP LAN del computador; ambos dispositivos deben estar en la misma red y el firewall debe permitir la conexión en el puerto 6767. No publiques este servidor ni uses datos reales: no tiene autenticación ni HTTPS.
 
 ## Endpoints
 

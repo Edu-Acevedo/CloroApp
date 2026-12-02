@@ -6,6 +6,8 @@ object AppRoutes {
     const val MEASUREMENTS = "measurements"
     const val ALERTS = "alerts"
     const val HISTORY = "history"
+
+    const val PROFILE = "profile"
     const val MEASUREMENT_FORM = "measurement_form"
     const val ACTION_FORM = "action_form/{alertId}"
     fun actionForm(alertId: Long): String = "action_form/$alertId"

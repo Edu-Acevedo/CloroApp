@@ -1,56 +1,56 @@
-# Plan de trabajo en pareja — CloroControl
+# Plan de trabajo colaborativo — CloroControl
 
-Este archivo es una propuesta para crear un tablero real; no modifica ninguna cuenta de Trello ni genera actividad automáticamente. La pauta pondera GitHub/Trello en 20%, por lo que ambos integrantes deben trabajar y dejar evidencia auténtica.
-
-## Configuración del tablero
-
-**Nombre:** `CloroControl | DSY1105 | Evaluación Parcial 2`
-
+**Tablero sugerido:** `CloroControl | DSY1105 | Correcciones Nota 3`  
 **Listas:** `Backlog` → `Por hacer` → `En progreso` → `En revisión` → `Hecho`.
 
-Cada tarjeta debe tener descripción, responsable, fecha, checklist de aceptación, enlace al PR/commit y evidencia/captura.
+> Los responsables `Integrante A` e `Integrante B` son marcadores porque los nombres no venían en el ZIP. Reemplazarlos por los nombres reales antes de crear tarjetas o entregar evidencias. La distribución debe reflejar el trabajo que efectivamente realice cada persona.
 
-## Tarjetas y distribución sugerida
+## Cómo crear el tablero real
 
-| ID | Tarjeta | Responsable sugerido | Criterio de terminado |
-|---|---|---|---|
-| T01 | Abrir proyecto, JDK/SDK y sincronizar Gradle | A | Gradle sync y Make Project correctos; versión documentada. |
-| T02 | Revisar navegación y diseño Material 3 | B | Inicio, mediciones, alertas, historial y formularios accesibles. |
-| T03 | Verificar reglas de cloro y pruebas unitarias | A | Límites 2, 3, 5 y 6 ppm y valores críticos cubiertos. |
-| T04 | Revisar formularios y errores por campo | B | Login, medición y acción muestran errores con icono/mensaje. |
-| T05 | Validar roles y permisos | A | Operario, Supervisor y Jefatura tienen el flujo de permisos demostrado. |
-| T06 | Room: mediciones, alertas, acciones y migraciones | A | Datos permanecen después de cerrar/reabrir; transacciones verificadas. |
-| T07 | Probar modo sin conexión | A + B | Registro local offline, persistencia y contador pendiente. |
-| T08 | Arrancar y probar API REST Node | A | GET health, POST medición, POST/PUT acción y GET listados correctos. |
-| T09 | Probar WorkManager y sincronización bidireccional | A | Cola enviada/reintentada y datos remotos importados en Room. |
-| T10 | Cámara y galería con evidencia privada | B | Ambos recursos nativos abren, muestran y conservan una copia local. |
-| T11 | Animaciones y adaptabilidad | B | Estado/alertas animados; panel usable en pantalla compacta y expandida. |
-| T12 | Historial y dashboard de métricas | B | Filtros 24h/7d/30d, promedio, mínimo, máximo y comparativa. |
-| T13 | Prueba integral por ambos integrantes | A + B | Ejecutar `docs/PRUEBAS_MANUALES.md`, registrar resultados y defectos. |
-| T14 | README, checklist y preparación de defensa | A + B | Ambos pueden explicar módulos, flujo offline y decisiones del caso. |
-| T15 | Revisión final de AVA y fecha de congelamiento | A + B | Repo/AVA/activación individual comprobados antes del cierre. |
+1. Inicien sesión en Trello y creen un tablero con el nombre indicado.
+2. Creen las cinco listas indicadas arriba.
+3. Usen `docs/TABLERO_TRELLO.csv` para crear las tarjetas. Cada tarjeta debe incluir descripción, responsable, checklist de aceptación y enlace a la evidencia/commit.
+4. Inviten a ambos integrantes y al docente si corresponde.
+5. Muevan las tarjetas de lista solo cuando el trabajo y su evidencia estén comprobados.
 
-A y B son marcadores: reemplazarlos por los nombres reales de la pareja y ajustar las tareas según la contribución efectiva. No registrar tareas como Hechas hasta que la prueba esté ejecutada.
+El CSV y este plan dejan preparado el contenido del tablero, pero no representan un tablero Trello publicado. Hace falta crear el tablero desde una cuenta del equipo.
 
-## Plan de cinco semanas
+## Tarjetas y reparto propuesto
 
-- **Semana 1 — Entorno y diseño:** T01, T02, crear repositorio/tablero, un commit auténtico por integrante.
-- **Semana 2 — Datos y reglas:** T03, T05, T06, verificar transacciones y semilla ficticia.
-- **Semana 3 — Formularios y navegación:** T04, T12, probar rutas, mensajes e historial.
-- **Semana 4 — Funciones nativas y offline:** T07, T08, T09, T10, T11.
-- **Semana 5 — QA y entrega:** T13, T14, T15; revisar todos los indicadores y preparar defensa.
+| ID | Tarjeta | Responsable | Lista inicial | Criterio de terminado |
+|---|---|---|---|---|
+| T01 | Revisar validaciones centralizadas | Integrante A | En revisión | Verificar `FormValidators` para correo, clave, granja, galpón, punto, ubicación, descripción y ppm; pruebas unitarias ejecutadas. |
+| T02 | Probar transiciones entre pantallas | Integrante B | En revisión | Navegar por todas las rutas y comprobar que las transiciones de entrada/salida son fluidas. |
+| T03 | Probar captura GPS/red de ubicación | Integrante A | Por hacer | Conceder permiso, obtener coordenadas, registrar una medición y verificar el texto guardado; probar también denegación. |
+| T04 | Probar notificaciones de alertas | Integrante B | Por hacer | En Android 13+ conceder permiso; guardar una lectura de advertencia/crítica y comprobar título, severidad, granja y punto en la notificación. |
+| T05 | Validar permisos y manifiesto | Integrante A | Por hacer | Confirmar permisos de ubicación y notificaciones; denegación no debe bloquear el registro manual. |
+| T06 | Ejecutar pruebas Android completas | Integrante A + B | Por hacer | Gradle Sync, `testDebugUnitTest`, `assembleDebug` y recorrido manual sin errores. |
+| T07 | Probar cámara y galería | Integrante B | Por hacer | Capturar/elegir imagen, verla en pantalla y verificar almacenamiento privado. |
+| T08 | Comprobar backend y sincronización | Integrante A | Por hacer | Iniciar Node en 6767, probar `/api/health`, guardar offline y sincronizar al recuperar red. |
+| T09 | Revisar interfaz, roles e historial | Integrante B | Por hacer | Comprobar acceso por rol, filtros e interfaz en pantalla compacta. |
+| T10 | Prueba integral y evidencias | Integrante A + B | Por hacer | Completar `docs/PRUEBAS_MANUALES.md`, guardar capturas/video y registrar defectos. |
+| T11 | Publicar repositorio y dar acceso | Integrante A | Por hacer | Crear repo GitHub remoto, subir código, invitar al segundo integrante y al docente según las instrucciones. |
+| T12 | Mantener contribuciones y revisión | Integrante B | Por hacer | Crear rama propia, commits reales y pull request revisado por el compañero. |
+| T13 | Preparar defensa y entrega | Integrante A + B | Por hacer | Ambos pueden explicar validadores, navegación, GPS, notificaciones, offline-first y su contribución. |
 
-## Convención de Git
+## Reglas de colaboración
 
-Ramas sugeridas: `feature/formulario-medicion`, `feature/offline-sync`, `feature/evidencia-camara`, `fix/gradle-compat`.
+- Cada integrante configura su identidad Git real (`user.name` y `user.email`) y realiza sus propios commits.
+- Trabajen en ramas diferentes, por ejemplo `feature/validaciones` y `feature/gps-notificaciones`.
+- Integren cambios mediante Pull Request o revisión mutua; eviten que una sola persona haga todos los commits.
+- No inventen fechas, capturas, tarjetas terminadas ni participación.
+- Guarden evidencias del tablero y del historial de commits antes de la entrega.
 
-Mensajes de ejemplo (solo usar cuando el cambio realmente se realizó):
+## Comandos iniciales para vincular el repositorio local con GitHub
 
-- `fix: alinear Navigation y Lifecycle con AGP 8.13.2`
-- `feat: persistir mediciones y alertas en Room`
-- `feat: agregar cola offline y worker de sincronizacion`
-- `feat: adjuntar evidencia desde camara y galeria`
-- `test: cubrir rangos limite de cloro libre`
-- `docs: documentar arquitectura offline-first y pruebas`
+Después de crear un repositorio vacío en GitHub, desde la carpeta `CloroControlApp`:
 
-No se deben crear commits ficticios ni reescribir la historia para simular participación. La pauta indica una restricción estricta sobre cambios después de la fecha de entrega y antes de la evaluación: verificar su aplicación con el docente y congelar el repositorio a tiempo.
+```bash
+git remote add origin https://github.com/USUARIO/CloroControlApp.git
+git status
+git add .
+git commit -m "chore: preparar proyecto CloroControl para Nota 3"
+git push -u origin main
+```
+
+Reemplacen `USUARIO` por la cuenta real. Antes de confirmar el primer commit, cada persona debe revisar el contenido y configurar su identidad. El repositorio local de este paquete está inicializado, pero no incluye remoto ni commits atribuidos a integrantes.

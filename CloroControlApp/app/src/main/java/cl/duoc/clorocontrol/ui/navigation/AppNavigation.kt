@@ -1,5 +1,15 @@
 package cl.duoc.clorocontrol.ui.navigation
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +21,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -31,8 +42,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,6 +67,7 @@ import cl.duoc.clorocontrol.ui.screen.HistoryScreen
 import cl.duoc.clorocontrol.ui.screen.LoginScreen
 import cl.duoc.clorocontrol.ui.screen.MeasurementFormScreen
 import cl.duoc.clorocontrol.ui.screen.MeasurementsScreen
+import cl.duoc.clorocontrol.ui.screen.ProfileScreen
 import cl.duoc.clorocontrol.ui.viewmodel.AuthViewModel
 import cl.duoc.clorocontrol.ui.viewmodel.viewModelFactory
 import kotlinx.coroutines.launch
@@ -64,7 +81,12 @@ private data class NavItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CloroControlApp() {
-    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as CloroControlApplication
+    val context = LocalContext.current
+    val app = context.applicationContext as CloroControlApplication
+    var notificationPermissionRequested by rememberSaveable { mutableStateOf(false) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { }
     val authViewModel: AuthViewModel = viewModel(
         factory = viewModelFactory { AuthViewModel(app.sessionStore) }
     )
@@ -74,6 +96,22 @@ fun CloroControlApp() {
     val currentRoute = navEntry?.destination?.route
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(authState.session?.email, authState.hasLoadedSession) {
+        if (
+            authState.session != null &&
+            authState.hasLoadedSession &&
+            !notificationPermissionRequested &&
+            Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionRequested = true
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     LaunchedEffect(
         authState.session,
@@ -140,6 +178,7 @@ fun CloroControlApp() {
         AppRoutes.MEASUREMENTS -> "Mediciones"
         AppRoutes.ALERTS -> "Alertas"
         AppRoutes.HISTORY -> "Historial"
+        AppRoutes.PROFILE -> "Mi Perfil"
         AppRoutes.MEASUREMENT_FORM -> "Nueva medición"
         AppRoutes.ACTION_FORM -> "Acción correctiva"
         else -> "CloroControl"
@@ -178,6 +217,29 @@ fun CloroControlApp() {
                             modifier = Modifier.padding(horizontal = 12.dp)
                         )
                     }
+                    NavigationDrawerItem(
+                        label = { Text("Mi perfil") },
+                        icon = {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = null
+                            )
+                        },
+                        selected = currentRoute == AppRoutes.PROFILE,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+
+                                navController.navigate(AppRoutes.PROFILE) {
+                                    popUpTo(AppRoutes.DASHBOARD) {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
                 }
             }
         }
@@ -244,7 +306,35 @@ fun CloroControlApp() {
             NavHost(
                 navController = navController,
                 startDestination = AppRoutes.LOGIN,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                enterTransition = {
+                    fadeIn(animationSpec = tween(220)) +
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> fullWidth / 8 },
+                            animationSpec = tween(220)
+                        )
+                },
+                exitTransition = {
+                    fadeOut(animationSpec = tween(160)) +
+                        slideOutHorizontally(
+                            targetOffsetX = { fullWidth -> -fullWidth / 8 },
+                            animationSpec = tween(160)
+                        )
+                },
+                popEnterTransition = {
+                    fadeIn(animationSpec = tween(220)) +
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> -fullWidth / 8 },
+                            animationSpec = tween(220)
+                        )
+                },
+                popExitTransition = {
+                    fadeOut(animationSpec = tween(160)) +
+                        slideOutHorizontally(
+                            targetOffsetX = { fullWidth -> fullWidth / 8 },
+                            animationSpec = tween(160)
+                        )
+                }
             ) {
                 composable(AppRoutes.LOGIN) {
                     LoginScreen(authViewModel)
@@ -272,6 +362,9 @@ fun CloroControlApp() {
                 }
                 composable(AppRoutes.HISTORY) {
                     authState.session?.let { session -> HistoryScreen(session, app) }
+                }
+                composable(AppRoutes.PROFILE) {
+                    authState.session?.let { session -> ProfileScreen(session) }
                 }
                 composable(AppRoutes.MEASUREMENT_FORM) {
                     authState.session?.let { session ->

@@ -10,7 +10,7 @@
 
 ## 1. Estado de esta entrega
 
-Esta versión amplía la base `CloroControlAndroidBase` entregada inicialmente e incorpora los cambios acordados durante la conversación: corrección de dependencias para AGP 8.13.2/compileSdk 36, persistencia local offline-first, cola transaccional de sincronización, WorkManager, API REST local, descarga de cambios remotos, historial y reglas de validación para acciones correctivas.
+Esta versión incorpora las correcciones de retroalimentación: validaciones de formularios centralizadas en `FormValidators`, transiciones animadas entre destinos, captura de coordenadas reales del dispositivo y notificaciones locales al crear alertas. Mantiene la arquitectura offline-first, la cola transaccional de sincronización, WorkManager, API REST local, descarga de cambios remotos e historial.
 
 **No se afirma que el APK esté compilado ni probado en un teléfono.** El entorno en el que se preparó este ZIP no dispone de Android SDK ni de Gradle instalado, por lo que la compilación Android final debe comprobarse en Android Studio. La API Node.js sí se puede probar de forma independiente con `npm test`.
 
@@ -18,11 +18,13 @@ Esta versión amplía la base `CloroControlAndroidBase` entregada inicialmente e
 
 - Inicio de sesión de demostración y perfiles Operario, Supervisor y Jefatura. DataStore conserva la sesión local.
 - Panel Material 3 con recuento de mediciones y alertas, promedio, mínimos/máximos, comparación por granja, tendencia y estado de conexión. El panel adapta su distribución a anchos compactos y expandidos.
-- Navegación con `NavHost`, `Scaffold`, `TopAppBar`, `NavigationBar` y `ModalNavigationDrawer`.
-- Formulario de medición con selección de granja, galpón, punto, ubicación y ppm. Los errores se generan desde el ViewModel y se presentan por campo.
+- Navegación con `NavHost`, `Scaffold`, `TopAppBar`, `NavigationBar` y `ModalNavigationDrawer`, con transiciones de entrada/salida y animaciones de retorno entre pantallas.
+- Formulario de medición con selección de granja, galpón, punto, ubicación y ppm. Las reglas de correo, contraseña, granja, galpón, punto, ubicación, descripción y ppm están centralizadas en `domain/FormValidators.kt`; los ViewModel solo coordinan su ejecución y exponen los errores por campo.
 - Clasificación automática del cloro y creación local de alertas para advertencia/crítico. Distingue cloro insuficiente y excesivo.
 - Formulario de acción correctiva con descripción, medición de verificación y evidencia opcional de cámara o galería.
 - Fotografías copiadas al almacenamiento privado de la aplicación para que sigan disponibles sin conexión.
+- Ubicación real: el formulario puede pedir permiso y obtener coordenadas desde GPS o proveedor de red del dispositivo; las coordenadas se guardan junto con la medición en el campo de ubicación. El campo también sigue permitiendo especificar el sector manualmente.
+- Notificaciones Android locales: al guardar una medición que genera una alerta de advertencia o crítica, se muestra un aviso en el dispositivo (con permiso de notificaciones en Android 13 o superior).
 - Validación/cierre de alertas exclusivamente por Supervisor, después de registrar una acción correctiva y una verificación normal entre 3,00 y 5,00 ppm.
 - Historial local filtrable por 24 horas, 7 días y 30 días.
 - Room sobre SQLite para mediciones, alertas, acciones y cola de sincronización. Migraciones 1→2→3 incluidas.
@@ -62,6 +64,7 @@ La autenticación es simulada y los permisos de la app se aplican en el cliente.
 ## 5. Requisitos para abrir el proyecto
 
 - Android Studio con soporte para proyectos Compose/Kotlin.
+- Permisos Android en tiempo de ejecución para ubicación y, desde Android 13, notificaciones; la aplicación los solicita al necesitar cada recurso.
 - Gradle 8.13 y Android Gradle Plugin 8.13.2.
 - Kotlin 2.3.10 + plugin Compose y KSP 2.3.10.
 - Android SDK Platform 36 (compileSdk 36).
@@ -72,7 +75,7 @@ Las versiones de Navigation Compose 2.9.8 y Lifecycle 2.9.4 reemplazan las versi
 
 ### Abrir y ejecutar
 
-1. Descomprime el ZIP y abre la carpeta raíz `CloroControlAndroidBase` desde Android Studio (**Open**).
+1. Descomprime el ZIP y abre la carpeta raíz `CloroControlApp` desde Android Studio (**Open**).
 2. Comprueba `Settings → Build, Execution, Deployment → Build Tools → Gradle` y selecciona un Gradle JDK compatible.
 3. En **Tools → SDK Manager**, instala Android SDK Platform 36 y las Build Tools solicitadas por AGP.
 4. Ejecuta **File → Sync Project with Gradle Files**.
@@ -86,7 +89,7 @@ El paquete incluye `gradle/wrapper/gradle-wrapper.properties`, pero el ZIP recib
 ## 6. Estructura del código
 
 ```text
-CloroControlAndroidBase/
+CloroControlApp/
 ├── app/
 │   ├── build.gradle.kts
 │   └── src/
@@ -97,6 +100,8 @@ CloroControlAndroidBase/
 │       │   │   ├── MainActivity.kt
 │       │   │   ├── data/
 │       │   │   │   ├── evidence/       # Copia privada de fotos
+│       │   │   │   ├── location/      # Coordenadas GPS/red del dispositivo
+│       │   │   │   ├── notifications/ # Notificaciones locales de alertas
 │       │   │   │   ├── local/          # Room, entidades, DAO, migraciones
 │       │   │   │   ├── network/        # Estado de conectividad
 │       │   │   │   ├── preferences/    # DataStore
@@ -124,9 +129,9 @@ cd backend
 npm start
 ```
 
-Comprobar desde el navegador del computador: `http://localhost:8080/api/health`.
+Comprobar desde el navegador del computador: `http://localhost:6767/api/health`.
 
-El emulador Android accede al computador anfitrión mediante `http://10.0.2.2:8080/api/`, dirección ya configurada en `app/build.gradle.kts`. En un teléfono físico, cambia `API_BASE_URL` por la IP LAN del computador, ambos deben estar en la misma red y usa únicamente para pruebas. El manifiesto debug permite HTTP local sin cifrar; la configuración de release no habilita tráfico HTTP cleartext.
+El emulador Android accede al computador anfitrión mediante `http://10.0.2.2:6767/api/`, dirección ya configurada en `app/build.gradle.kts`. En un teléfono físico, cambia `API_BASE_URL` por la IP LAN del computador, ambos deben estar en la misma red y usa únicamente para pruebas. El manifiesto debug permite HTTP local sin cifrar; la configuración de release no habilita tráfico HTTP cleartext.
 
 Los datos del backend se guardan en `backend/data/clorocontrol.json`, que se crea al iniciar con 12 registros ficticios y está excluido de Git. No se debe incluir datos personales ni mediciones reales.
 
@@ -176,4 +181,7 @@ Antes de la entrega: completar nombres/equipo, confirmar rangos y requisitos con
 - `docs/PRUEBAS_MANUALES.md`: casos de prueba y evidencias.
 - `docs/RUBRICA_CHECKLIST.md`: matriz de los siete criterios de la rúbrica.
 - `docs/PLAN_TRELLO.md`: propuesta de tablero y distribución de trabajo.
+- `docs/TABLERO_TRELLO.csv`: tarjetas listas para importar o copiar al tablero.
+- `docs/CAMBIOS_RETROALIMENTACION.md`: trazabilidad de cada observación del profesor.
+- `docs/ESTADO_ENTREGA.md`: cambios implementados y pruebas aún pendientes.
 - `backend/README.md`: API, endpoints y pruebas.

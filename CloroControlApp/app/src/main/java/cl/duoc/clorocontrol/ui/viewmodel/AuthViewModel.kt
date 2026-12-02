@@ -47,11 +47,7 @@ class AuthViewModel(private val sessionStore: SessionStore) : ViewModel() {
         val current = _uiState.value
         val email = current.email.trim().lowercase()
         val emailError = FormValidators.validateEmail(email)
-        val passwordError = when {
-            current.password.isBlank() -> "Ingresa tu contraseña."
-            current.password.length < 6 -> "Debe contener al menos 6 caracteres."
-            else -> null
-        }
+        val passwordError = FormValidators.validatePassword(current.password)
         if (emailError != null || passwordError != null) {
             _uiState.update { it.copy(emailError = emailError, passwordError = passwordError, formMessage = null) }
             return

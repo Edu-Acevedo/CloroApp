@@ -34,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import cl.duoc.clorocontrol.CloroControlApplication
 import cl.duoc.clorocontrol.data.evidence.EvidenceStorage
+import cl.duoc.clorocontrol.data.notifications.AlertNotificationManager
 import cl.duoc.clorocontrol.model.UserSession
 import cl.duoc.clorocontrol.ui.viewmodel.ActionFormViewModel
 import cl.duoc.clorocontrol.ui.viewmodel.viewModelFactory
@@ -54,7 +55,20 @@ fun ActionFormScreen(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(state.saved) { if (state.saved) onSaved() }
+    LaunchedEffect(state.saved, state.alertNotificationEventId) {
+        if (state.saved) {
+            val notificationTitle = state.alertNotificationTitle
+            if (notificationTitle != null) {
+                AlertNotificationManager.showAlert(
+                    context = context,
+                    title = notificationTitle,
+                    message = state.alertNotificationMessage.orEmpty(),
+                    notificationId = state.alertNotificationEventId.toInt()
+                )
+            }
+            onSaved()
+        }
+    }
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
         if (bitmap != null) {

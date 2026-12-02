@@ -2,6 +2,7 @@ package cl.duoc.clorocontrol
 
 import android.app.Application
 import cl.duoc.clorocontrol.data.local.CloroControlDatabase
+import cl.duoc.clorocontrol.data.notifications.AlertNotificationManager
 import cl.duoc.clorocontrol.data.network.ConnectivityObserver
 import cl.duoc.clorocontrol.data.preferences.SessionStore
 import cl.duoc.clorocontrol.data.repository.ChlorineRepository
@@ -15,6 +16,7 @@ class CloroControlApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AlertNotificationManager.createChannel(this)
         SyncScheduler.enqueuePeriodic(this)
     }
 }

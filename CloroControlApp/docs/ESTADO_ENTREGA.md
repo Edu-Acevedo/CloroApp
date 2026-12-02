@@ -1,38 +1,46 @@
-# Estado de preparación de esta versión
+# Estado de preparación — Correcciones Nota 3
 
-Fecha de preparación: 2 de noviembre de 2026.
+Fecha de preparación: 1 de diciembre de 2026.
 
-## Comprobaciones realizadas en este entorno
+## Cambios aplicados al código
 
-- [x] Se inspeccionó el proyecto ZIP original y se continuó sobre `CloroControlAndroidBase`.
-- [x] Se leyeron los ocho documentos iniciales de DSY1105/caso.
-- [x] Se actualizaron Navigation Compose/Lifecycle para evitar los requisitos AGP 9.1/API 37 que originaban el error reportado.
-- [x] Las clases Kotlin puras de reglas, validadores y sesión compilaron con el compilador Kotlin instalado.
-- [x] No se detectaron errores de sintaxis Kotlin evidentes en el análisis estático; un build completo no es posible sin AndroidX/SDK/Gradle.
-- [x] La migración SQLite desde el esquema original v1 hasta las columnas/índices de v3 fue probada con SQLite local.
-- [x] `node --check backend/server.js` pasó.
-- [x] `npm test` del backend pasó: GET health, 12 muestras, POST, reenvío idempotente, GET y ciclo POST/PUT/GET de acción.
-- [x] Se comprobó que los archivos de prueba temporales no se incluyan en el ZIP.
+- [x] Se centralizaron en `FormValidators` las reglas de correo, contraseña, granja, galpón, punto, ubicación, descripción y nivel de cloro.
+- [x] `MeasurementFormViewModel` utiliza `FormValidators` para todos los campos del formulario de medición; `AuthViewModel` usa el validador común para la clave.
+- [x] Se ampliaron las pruebas unitarias de `FormValidators` para campos obligatorios, formato, límites y pertenencia de punto/granja.
+- [x] `NavHost` incorpora transiciones animadas de entrada, salida y retorno.
+- [x] Se agregó solicitud de permisos de ubicación y obtención de coordenadas actuales del teléfono mediante proveedores Android GPS/red. Se guardan en el campo de ubicación de la medición.
+- [x] Se agregó solicitud del permiso de notificaciones en Android 13+ y canal de notificaciones locales.
+- [x] Al guardar una medición en advertencia o crítica se emite una notificación con severidad, granja, punto y lectura.
+- [x] Se corrigió la URL del emulador para el backend local en puerto 6767 y el servidor permite conexiones desde la red local de pruebas.
+- [x] Se preparó un plan de colaboración con tareas asignadas a Integrante A y B, más CSV de tarjetas para Trello.
+- [x] Se inicializó el repositorio Git local sin commits ni remoto, para que los integrantes configuren sus identidades y publiquen cambios auténticos.
 
-## Comprobaciones que todavía requieren Android Studio/dispositivo
+## Comprobaciones ejecutadas en este entorno
 
-- [ ] Gradle Sync con la instalación local del usuario.
-- [ ] Build APK/debug y ejecución en emulador o teléfono.
-- [ ] Ejecución de las pruebas JUnit desde Gradle.
-- [ ] Pruebas de cámara y galería en dispositivo/emulador.
-- [ ] Prueba offline real con modo avión y reinicio de la app.
-- [ ] Prueba integrada entre la app Android y el backend Node desde emulador/teléfono.
-- [ ] Prueba en dos dispositivos para validar la descarga de cambios remotos.
-- [ ] Capturas/evidencias de cada indicador de rúbrica.
-- [ ] Crear repositorio GitHub, Trello real y demostrar commits/tareas de ambos integrantes.
+- [x] `node --check backend/server.js`: sintaxis del servidor correcta.
+- [x] `npm test` dentro de `backend`: prueba automatizada del backend aprobada.
+- [x] Compilación aislada y comprobaciones rápidas de `FormValidators` junto a `ChlorineRules`: aprobadas con `kotlinc`.
+- [x] Archivos XML del manifiesto y recursos vectoriales: estructura XML válida.
+- [ ] Build Android (`assembleDebug`): no ejecutado; el entorno no dispone de Android SDK ni Gradle instalado y el ZIP original no incluía los archivos lanzadores del Gradle Wrapper.
+- [ ] Pruebas JUnit Android (`testDebugUnitTest`): pendientes de ejecutar desde Android Studio.
+- [ ] Prueba de ubicación GPS/red en teléfono o emulador: pendiente.
+- [ ] Prueba de permiso concedido/denegado de ubicación: pendiente.
+- [ ] Prueba de notificación Android en dispositivo: pendiente.
+- [ ] Prueba visual de transiciones entre pantallas: pendiente.
+- [ ] Prueba manual completa y capturas para rúbrica: pendiente.
+- [ ] Crear el repositorio GitHub remoto, invitar al equipo/docente y crear tablero Trello real: pendiente porque requiere acceso a las cuentas del equipo.
 
-## Limitaciones conocidas
+## Límites que deben conservarse
 
-1. El ZIP original no incluía los lanzadores `gradlew`, `gradlew.bat` ni `gradle-wrapper.jar`; esta versión conserva `gradle-wrapper.properties` de Gradle 8.13 y documenta cómo regenerar el wrapper oficial en el equipo. No se añadió un wrapper ficticio.
-2. El entorno de preparación no tenía Android SDK ni Gradle instalado, por lo que no se puede declarar un APK compilado.
-3. Las cuentas/roles de login son demostrativas y la autorización se simula en el cliente. El backend local no autentica usuarios ni se debe usar con información real.
-4. La API de demostración usa JSON local en vez de un servicio productivo con base de datos administrada.
-5. Los datos medidos no vienen de sensores; los valores son ficticios y manuales.
-6. Las evidencias fotográficas quedan guardadas localmente en el dispositivo, pero esta versión no transmite el archivo binario de las fotos al backend ni a otros teléfonos; sincroniza los metadatos/indicador de evidencia.
-7. Los rangos de cloro son propuestas del caso para el MVP, no una norma certificada; confirmarlos con el docente.
-8. El código y los documentos ayudan a cubrir la rúbrica, pero no se puede garantizar la calificación máxima sin ejecución real, evidencia, colaboración auténtica y aprobación docente.
+1. La ubicación se obtiene desde el dispositivo únicamente cuando el usuario concede permiso y el servicio de ubicación está disponible. La app permite escribir una ubicación manualmente si no autoriza el permiso.
+2. En Android 13 o superior, si el usuario deniega las notificaciones, la medición y la alerta se guardan igualmente; simplemente no se muestra la notificación del sistema.
+3. El servidor Node es de desarrollo y escucha en la red local para permitir pruebas desde el teléfono. No usar datos reales ni exponerlo a Internet: no dispone de autenticación ni HTTPS.
+4. La autenticación y los perfiles siguen siendo demostrativos; no corresponden a un sistema productivo.
+5. Los commits, asignaciones, capturas y participación de cada integrante deben ser reales. Los marcadores A/B se deben reemplazar por los nombres de la pareja.
+
+## Próximos pasos del equipo
+
+1. Abrir `CloroControlApp` en Android Studio, sincronizar Gradle y ejecutar `testDebugUnitTest` y `assembleDebug`.
+2. Ejecutar los casos nuevos de GPS, notificaciones y navegación descritos en `PRUEBAS_MANUALES.md`.
+3. Completar nombres reales en `PLAN_TRELLO.md`, crear el tablero Trello y copiar las tarjetas de `TABLERO_TRELLO.csv`.
+4. Crear el repositorio remoto GitHub, vincularlo con `git remote add origin`, hacer commits individuales y registrar las evidencias.

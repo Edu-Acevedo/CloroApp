@@ -30,10 +30,15 @@ data class MeasurementFormUiState(
     val shedError: String? = null,
     val pointError: String? = null,
     val locationError: String? = null,
+    val locationMessage: String? = null,
+    val locationMessageIsError: Boolean = false,
     val chlorineError: String? = null,
     val formMessage: String? = null,
     val saved: Boolean = false,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val alertNotificationTitle: String? = null,
+    val alertNotificationMessage: String? = null,
+    val alertNotificationEventId: Long = 0L
 )
 
 class MeasurementFormViewModel(
@@ -51,21 +56,54 @@ class MeasurementFormViewModel(
     val uiState: StateFlow<MeasurementFormUiState> = _uiState.asStateFlow()
 
     fun onFarmChange(value: String) {
-        if (value !in availableFarms) return
+        val error = FormValidators.validateFarm(value, availableFarms)
+        if (error != null) {
+            _uiState.update { it.copy(farm = value, farmError = error, saved = false) }
+            return
+        }
         _uiState.update {
             it.copy(
                 farm = value,
                 pointCode = pointsForFarm(value).first(),
                 farmError = null,
                 pointError = null,
-                saved = false
+                saved = false,
+                alertNotificationTitle = null,
+                alertNotificationMessage = null,
+                alertNotificationEventId = 0L
             )
         }
     }
 
     fun onShedChange(value: String) = _uiState.update { it.copy(shed = value, shedError = null, saved = false) }
     fun onPointChange(value: String) = _uiState.update { it.copy(pointCode = value, pointError = null, saved = false) }
-    fun onLocationChange(value: String) = _uiState.update { it.copy(location = value, locationError = null, saved = false) }
+    fun onLocationChange(value: String) = _uiState.update {
+        it.copy(
+            location = value,
+            locationError = null,
+            locationMessage = null,
+            locationMessageIsError = false,
+            saved = false
+        )
+    }
+
+    fun onDeviceLocationReceived(latitude: Double, longitude: Double, provider: String?) {
+        val source = if (provider.equals("gps", ignoreCase = true)) "GPS" else "Ubicación de red"
+        val coordinates = "$source: %.6f, %.6f".format(java.util.Locale.US, latitude, longitude)
+        _uiState.update {
+            it.copy(
+                location = coordinates,
+                locationError = null,
+                locationMessage = "Ubicación obtenida desde el dispositivo (GPS o red).",
+                locationMessageIsError = false,
+                saved = false
+            )
+        }
+    }
+
+    fun onLocationError(message: String) = _uiState.update {
+        it.copy(locationMessage = message, locationMessageIsError = true, saved = false)
+    }
     fun onChlorineChange(value: String) = _uiState.update {
         it.copy(chlorineValue = value, chlorineError = null, formMessage = null, saved = false)
     }
@@ -76,18 +114,10 @@ class MeasurementFormViewModel(
             return
         }
         val state = _uiState.value
-        val farmError = if (state.farm in availableFarms) null else "Selecciona una granja asignada."
-        val shedError = when {
-            state.shed.isBlank() -> "Ingresa el galpón."
-            state.shed.trim().length > 40 -> "El galpón no puede superar 40 caracteres."
-            else -> null
-        }
-        val pointError = if (state.pointCode in pointsForFarm(state.farm)) null else "Selecciona un punto válido para la granja."
-        val locationError = when {
-            state.location.isBlank() -> "Ingresa la ubicación del punto."
-            state.location.trim().length > 80 -> "La ubicación no puede superar 80 caracteres."
-            else -> null
-        }
+        val farmError = FormValidators.validateFarm(state.farm, availableFarms)
+        val shedError = FormValidators.validateShed(state.shed)
+        val pointError = FormValidators.validatePoint(state.pointCode, pointsForFarm(state.farm))
+        val locationError = FormValidators.validateLocation(state.location)
         val chlorineError = FormValidators.validatePpm(state.chlorineValue)
 
         if (farmError != null || shedError != null || pointError != null || locationError != null || chlorineError != null) {
@@ -118,12 +148,23 @@ class MeasurementFormViewModel(
                     createdBy = session.email
                 )
             }.onSuccess {
-                val status = ChlorineRules.status(chlorine).label
+                val status = ChlorineRules.status(chlorine)
+                val isAlert = status != cl.duoc.clorocontrol.domain.ChlorineStatus.NORMAL
+                val notificationTitle = if (isAlert) {
+                    "Alerta ${ChlorineRules.severity(chlorine)} de cloro"
+                } else null
+                val notificationMessage = if (isAlert) {
+                    "${ChlorineRules.issue(chlorine)} en ${state.farm} · ${state.pointCode}: " +
+                        "${"%.2f".format(java.util.Locale.US, chlorine)} ppm"
+                } else null
                 _uiState.update {
                     it.copy(
                         isSaving = false,
                         saved = true,
-                        formMessage = "Medición guardada localmente. Estado: $status. Se sincronizará cuando haya conexión."
+                        formMessage = "Medición guardada localmente. Estado: ${status.label}. Se sincronizará cuando haya conexión.",
+                        alertNotificationTitle = notificationTitle,
+                        alertNotificationMessage = notificationMessage,
+                        alertNotificationEventId = if (isAlert) System.currentTimeMillis() else 0L
                     )
                 }
             }.onFailure { error ->

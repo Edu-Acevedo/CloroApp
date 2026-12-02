@@ -5,7 +5,7 @@ Este proyecto continúa la base Android Studio CloroControl compartida previamen
 ## Paso 1 — Abrir y preparar Android Studio
 
 1. Extrae el ZIP completo.
-2. En Android Studio usa **Open** y selecciona la carpeta `CloroControlAndroidBase` (la que contiene `settings.gradle.kts`).
+2. En Android Studio usa **Open** y selecciona la carpeta `CloroControlApp` (la que contiene `settings.gradle.kts`).
 3. Revisa Gradle JDK compatible (JDK 17 o posterior).
 4. En SDK Manager instala Android SDK Platform 36.
 5. Usa **File → Sync Project with Gradle Files**.
@@ -55,7 +55,7 @@ cd backend
 npm start
 ```
 
-Comprueba `http://localhost:8080/api/health`. El emulador se conecta a `10.0.2.2:8080`. Para teléfono físico, sustituye `API_BASE_URL` en `app/build.gradle.kts` por la IP LAN del computador, en configuración de desarrollo.
+Comprueba `http://localhost:6767/api/health`. El emulador se conecta a `10.0.2.2:6767`. Para teléfono físico, sustituye `API_BASE_URL` en `app/build.gradle.kts` por `http://IP-LAN-DEL-COMPUTADOR:6767/api/` en configuración de desarrollo. El servidor escucha en la red local para permitir esa conexión: usa solo datos ficticios y mantén el acceso limitado a tu red de pruebas.
 
 ## Paso 6 — Qué validar antes de añadir más cambios
 
@@ -66,5 +66,7 @@ Comprueba `http://localhost:8080/api/health`. El emulador se conecta a `10.0.2.2
 - Registrar 1,50 ppm produce alerta crítica.
 - La medición local se conserva después de cerrar/reabrir.
 - Cámara y galería abren desde el formulario de acción correctiva y la imagen se copia al almacenamiento privado.
+- El botón **Obtener ubicación del dispositivo** solicita permiso y carga coordenadas reales en el formulario.
+- Una lectura de advertencia/crítica dispara una notificación Android (si el usuario autorizó las notificaciones).
 
 Si una etapa falla, detén el avance y guarda el mensaje completo del Build/Run. No continúes pegando nuevos fragmentos encima de una compilación fallida.
