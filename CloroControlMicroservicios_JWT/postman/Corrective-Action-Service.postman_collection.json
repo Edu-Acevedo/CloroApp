@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "CloroControl - Corrective Action Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082/api"
+    },
+    {
+      "key": "clientId",
+      "value": "demo-action-001"
+    },
+    {
+      "key": "jwtToken",
+      "value": "PEGAR_TOKEN_DE_LOGIN_AQUI",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "GET all actions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actions"
+      }
+    },
+    {
+      "name": "POST action",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"measurementClientId\": \"demo-measurement-001\",\n  \"verificationMeasurementClientId\": \"demo-verification-001\",\n  \"description\": \"Ajuste de dosificación de cloro\",\n  \"responsible\": \"operario@demo.cl\",\n  \"createdAt\": 1764700000000,\n  \"verifiedPpm\": 3.5,\n  \"evidenceSource\": \"Cámara\",\n  \"evidenceAvailable\": true,\n  \"status\": \"PENDIENTE_VALIDACION\",\n  \"validatedBy\": null,\n  \"farm\": \"Granja Norte\"\n}"
+        },
+        "url": "{{baseUrl}}/actions"
+      }
+    },
+    {
+      "name": "GET action by clientId",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actions/{{clientId}}"
+      }
+    },
+    {
+      "name": "PUT action - supervisor validation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"measurementClientId\": \"demo-measurement-001\",\n  \"verificationMeasurementClientId\": \"demo-verification-001\",\n  \"description\": \"Ajuste de dosificación de cloro\",\n  \"responsible\": \"operario@demo.cl\",\n  \"createdAt\": 1764700000000,\n  \"verifiedPpm\": 3.5,\n  \"evidenceSource\": \"Cámara\",\n  \"evidenceAvailable\": true,\n  \"status\": \"VALIDADA\",\n  \"validatedBy\": \"supervisor@test.cl\",\n  \"farm\": \"Granja Norte\"\n}"
+        },
+        "url": "{{baseUrl}}/actions/{{clientId}}"
+      }
+    },
+    {
+      "name": "DELETE action",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/actions/{{clientId}}"
+      }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwtToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}
