@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "CloroControl - Measurement Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api"
+    },
+    {
+      "key": "clientId",
+      "value": "demo-measurement-001"
+    },
+    {
+      "key": "jwtToken",
+      "value": "PEGAR_TOKEN_DE_LOGIN_AQUI",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "GET all measurements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/measurements"
+      }
+    },
+    {
+      "name": "POST measurement",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"farm\": \"Granja Norte\",\n  \"shed\": \"Galpón 1\",\n  \"pointCode\": \"P1\",\n  \"location\": \"Entrada\",\n  \"chlorinePpm\": 3.5,\n  \"measuredAt\": 1764700000000,\n  \"status\": \"NORMAL\",\n  \"createdBy\": \"operario@demo.cl\"\n}"
+        },
+        "url": "{{baseUrl}}/measurements"
+      }
+    },
+    {
+      "name": "GET measurement by clientId",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/measurements/{{clientId}}"
+      }
+    },
+    {
+      "name": "PUT measurement",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"farm\": \"Granja Norte\",\n  \"shed\": \"Galpón 1\",\n  \"pointCode\": \"P1\",\n  \"location\": \"Entrada principal\",\n  \"chlorinePpm\": 3.7,\n  \"measuredAt\": 1764700000000,\n  \"status\": \"NORMAL\",\n  \"createdBy\": \"operario@demo.cl\"\n}"
+        },
+        "url": "{{baseUrl}}/measurements/{{clientId}}"
+      }
+    },
+    {
+      "name": "DELETE measurement",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/measurements/{{clientId}}"
+      }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwtToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}

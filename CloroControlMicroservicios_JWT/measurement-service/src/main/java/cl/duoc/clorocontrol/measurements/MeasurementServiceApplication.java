@@ -1,0 +1,11 @@
+package cl.duoc.clorocontrol.measurements;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class MeasurementServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MeasurementServiceApplication.class, args);
+    }
+}
